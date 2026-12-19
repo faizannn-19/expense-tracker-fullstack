@@ -29,11 +29,6 @@ loginForm.addEventListener("submit", async (event) => {
       body: JSON.stringify({ email, password }),
     });
 
-    if (response.status === 404) {
-      alert("Login API is not available yet");
-      return;
-    }
-
     const data = await response.json();
     alert(data.message);
   } catch (error) {
