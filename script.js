@@ -3,8 +3,8 @@ const signupForm = document.getElementById("signupForm");
 signupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const name = document.getElementById("name").value;
-  const email = document.getElementById("email").value;
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
   try {
@@ -13,17 +13,15 @@ signupForm.addEventListener("submit", async (event) => {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        name,
-        email,
-        password,
-      }),
+      body: JSON.stringify({ name, email, password }),
     });
 
+    const data = await response.json();
+
+    alert(data.message);
+
     if (response.ok) {
-      alert("Sign up successful!");
-    } else {
-      alert("Sign up failed!");
+      signupForm.reset();
     }
   } catch (error) {
     console.error(error);
