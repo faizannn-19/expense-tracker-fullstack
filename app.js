@@ -6,6 +6,7 @@ const sequelize = require("./config/database");
 const userRoutes = require("./routes/user");
 const expenseRoutes = require("./routes/expense");
 const purchaseRoutes = require("./routes/purchase");
+const leaderboardRoutes = require("./routes/leaderboard");
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use("/user", userRoutes);
 app.use("/expense", expenseRoutes);
 app.use("/purchase", purchaseRoutes);
+app.use("/leaderboard", leaderboardRoutes);
 
 sequelize
   .sync()

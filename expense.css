@@ -301,3 +301,84 @@ select:focus {
   cursor: default;
   transform: none;
 }
+/* Premium features */
+
+[hidden] {
+  display: none !important;
+}
+
+.premium-banner {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #f59e0b;
+  border-radius: 18px;
+  padding: 25px;
+  margin-bottom: 25px;
+  color: #92400e;
+}
+
+.premium-banner p {
+  margin: 8px 0 15px;
+}
+
+#leaderboardBtn {
+  background: #92400e;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leaderboard-panel {
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  margin-bottom: 25px;
+  border: 1px solid #e2e8f0;
+}
+
+.leaderboard-panel > p {
+  color: #64748b;
+  margin: 8px 0 20px;
+}
+
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.leaderboard-rank {
+  width: 40px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.leaderboard-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-amount {
+  font-weight: bold;
+  color: #4f46e5;
+}
+
+.progress-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+  border-radius: 10px;
+}
