@@ -210,3 +210,115 @@ async function deleteExpense(id) {
 if (token) {
   loadExpenses();
 }
+const PURCHASE_URL = "http://localhost:3000/purchase";
+const premiumBtn = document.getElementById("premiumBtn");
+
+const cashfree = Cashfree({
+  mode: "sandbox",
+});
+
+// Display premium membership
+function showPremium() {
+  premiumBtn.textContent = "👑 Premium Member";
+  premiumBtn.disabled = true;
+}
+
+// Check membership status
+async function checkPremiumStatus() {
+  try {
+    const response = await fetch(`${PURCHASE_URL}/status`, {
+      headers,
+    });
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to check membership");
+    }
+
+    const data = await response.json();
+
+    if (data.isPremiumUser) {
+      showPremium();
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Buy premium membership
+premiumBtn.addEventListener("click", async () => {
+  premiumBtn.disabled = true;
+
+  try {
+    const response = await fetch(`${PURCHASE_URL}/premium`, {
+      method: "POST",
+      headers,
+    });
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
+      return;
+    }
+
+    await cashfree.checkout({
+      paymentSessionId: data.paymentSessionId,
+      redirectTarget: "_modal",
+    });
+
+    await verifyPayment(data.orderId);
+  } catch (error) {
+    console.error(error);
+    alert("Unable to complete payment");
+  } finally {
+    await checkPremiumStatus();
+
+    if (premiumBtn.textContent !== "👑 Premium Member") {
+      premiumBtn.disabled = false;
+    }
+  }
+});
+
+// Verify transaction
+async function verifyPayment(orderId) {
+  const response = await fetch(`${PURCHASE_URL}/verify`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ orderId }),
+  });
+
+  if (response.status === 401) {
+    logout();
+    return;
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    alert(data.message);
+    return;
+  }
+
+  if (data.status === "SUCCESSFUL") {
+    alert("Transaction Successful!");
+    showPremium();
+  } else if (data.status === "FAILED") {
+    alert("TRANSACTION FAILED");
+  } else {
+    alert("Payment pending or not completed");
+  }
+}
+
+if (token) {
+  checkPremiumStatus();
+}
