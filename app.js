@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const sequelize = require("./config/database");
 const userRoutes = require("./routes/user");
+const expenseRoutes = require("./routes/expense");
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/user", userRoutes);
+app.use("/expense", expenseRoutes);
 
 sequelize
   .sync()

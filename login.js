@@ -30,7 +30,13 @@ loginForm.addEventListener("submit", async (event) => {
     });
 
     const data = await response.json();
-    alert(data.message);
+
+    if (response.ok && data.token) {
+      sessionStorage.setItem("token", data.token);
+      window.location.href = "expense.html";
+    } else {
+      alert(data.message);
+    }
   } catch (error) {
     console.error(error);
     alert("Unable to connect to server");
