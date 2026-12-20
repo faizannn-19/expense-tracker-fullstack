@@ -68,6 +68,7 @@ expenseForm.addEventListener("submit", async (event) => {
   const amount = document.getElementById("amount").value;
   const description = document.getElementById("description").value.trim();
   const category = document.getElementById("category").value;
+  const note = document.getElementById("note").value.trim();
 
   try {
     const response = await fetch(`${API_URL}/add`, {
@@ -77,6 +78,7 @@ expenseForm.addEventListener("submit", async (event) => {
         amount,
         description,
         category,
+        note,
       }),
     });
 
@@ -179,6 +181,12 @@ function displayExpenses(expenses) {
     details.textContent = `${expense.category} • ${new Date(expense.createdAt).toLocaleDateString("en-IN")}`;
 
     info.append(title, details);
+    if (expense.note) {
+      const noteText = document.createElement("p");
+      noteText.className = "expense-note";
+      noteText.textContent = `📝 ${expense.note}`;
+      info.appendChild(noteText);
+    }
 
     const amount = document.createElement("span");
     amount.className = "expense-amount";

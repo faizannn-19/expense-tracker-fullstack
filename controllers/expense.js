@@ -6,7 +6,15 @@ const { suggestCategory, generateInsights } = require("../services/ai");
 // Add expense
 exports.addExpense = async (req, res) => {
   try {
-    const { amount, description, category } = req.body;
+    const { amount, description, category, note } = req.body;
+    if (
+      note != null &&
+      (typeof note !== "string" || note.trim().length > 255)
+    ) {
+      return res.status(400).json({
+        message: "Note must be within 255 characters",
+      });
+    }
 
     if (
       !Number.isFinite(Number(amount)) ||
@@ -25,6 +33,7 @@ exports.addExpense = async (req, res) => {
           amount,
           description: description.trim(),
           category: category.trim(),
+          note: note?.trim() || null,
           userId: req.userId,
         },
         { transaction: t },
