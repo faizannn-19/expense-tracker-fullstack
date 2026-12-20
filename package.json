@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/faizannn-19/expense-tracker-fullstack#readme",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "bcrypt": "^6.0.0",
     "cashfree-pg": "^6.0.6",
     "cors": "^2.8.6",

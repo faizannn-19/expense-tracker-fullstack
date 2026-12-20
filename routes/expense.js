@@ -13,5 +13,10 @@ router.delete(
   auth.authenticate,
   expenseController.deleteExpense,
 );
-
+router.post(
+  "/suggest-category",
+  auth.authenticate,
+  expenseController.getAICategory,
+);
+router.get("/ai-insights", auth.authenticate, expenseController.getAIInsights);
 module.exports = router;

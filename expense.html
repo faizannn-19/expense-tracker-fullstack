@@ -54,7 +54,20 @@
           <h2 id="transactionCount">0</h2>
         </div>
       </section>
+      <section class="ai-insights-panel">
+        <div class="ai-insights-header">
+          <div>
+            <h2>✨ AI Spending Insights</h2>
+            <p>Understand your spending with Gemini AI.</p>
+          </div>
 
+          <button id="insightsBtn">Generate Insights</button>
+        </div>
+
+        <div id="insightsResult" aria-live="polite">
+          Generate insights to discover smarter spending habits.
+        </div>
+      </section>
       <div class="dashboard-grid">
         <section class="panel">
           <h2>Add Expense</h2>
@@ -103,6 +116,9 @@
 
           <div id="expenseList"></div>
         </section>
+        <p id="aiStatus" class="ai-status">
+          ✨ AI-powered automatic categorisation
+        </p>
       </div>
     </main>
 

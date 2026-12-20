@@ -416,3 +416,88 @@ if (token) {
   loadExpenses();
   checkPremiumStatus();
 }
+// AI-powered expense categorisation
+const descriptionInput = document.getElementById("description");
+const categoryInput = document.getElementById("category");
+const aiStatus = document.getElementById("aiStatus");
+
+descriptionInput.addEventListener("blur", async () => {
+  const description = descriptionInput.value.trim();
+
+  if (description.length < 3) return;
+
+  aiStatus.textContent = "🧠 AI is analysing your expense...";
+  aiStatus.style.color = "#7c3aed";
+
+  try {
+    const response = await fetch(`${API_URL}/suggest-category`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ description }),
+    });
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("AI categorisation failed");
+    }
+
+    const data = await response.json();
+
+    if (descriptionInput.value.trim() !== description) {
+      aiStatus.textContent = "✨ Enter your expense description";
+      return;
+    }
+
+    categoryInput.value = data.category;
+
+    aiStatus.textContent = `✨ AI suggested: ${data.category}`;
+    aiStatus.style.color = "#16a34a";
+  } catch (error) {
+    console.error("AI Error:", error);
+
+    aiStatus.textContent = "AI unavailable. Select category manually.";
+    aiStatus.style.color = "#dc2626";
+  }
+});
+const insightsBtn = document.getElementById("insightsBtn");
+const insightsResult = document.getElementById("insightsResult");
+
+insightsBtn.addEventListener("click", async () => {
+  insightsBtn.disabled = true;
+  insightsBtn.textContent = "Analysing...";
+
+  insightsResult.textContent =
+    "🧠 Gemini AI is analysing your spending patterns...";
+
+  try {
+    const response = await fetch(`${API_URL}/ai-insights`, {
+      method: "GET",
+      headers,
+    });
+
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to generate insights");
+    }
+
+    const data = await response.json();
+
+    insightsResult.textContent = data.insights;
+  } catch (error) {
+    console.error(error);
+
+    insightsResult.textContent =
+      "Unable to generate insights. Please try again.";
+  } finally {
+    insightsBtn.disabled = false;
+    insightsBtn.textContent = "Generate Insights";
+  }
+});

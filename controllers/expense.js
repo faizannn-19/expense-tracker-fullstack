@@ -1,6 +1,7 @@
 const Expense = require("../models/expense");
 const User = require("../models/user");
 const sequelize = require("../config/database");
+const { suggestCategory, generateInsights } = require("../services/ai");
 
 // Add expense
 exports.addExpense = async (req, res) => {
@@ -108,6 +109,64 @@ exports.deleteExpense = async (req, res) => {
     console.error(error);
     res.status(500).json({
       message: "Failed to delete expense",
+    });
+  }
+};
+exports.getAICategory = async (req, res) => {
+  try {
+    const { description } = req.body;
+
+    if (
+      typeof description !== "string" ||
+      !description.trim() ||
+      description.length > 255
+    ) {
+      return res.status(400).json({
+        message: "Enter a valid description",
+      });
+    }
+
+    const category = await suggestCategory(description.trim());
+
+    res.status(200).json({ category });
+  } catch (error) {
+    console.error("AI Error:", error.message);
+
+    res.status(500).json({
+      message: "Unable to suggest category",
+    });
+  }
+};
+exports.getAIInsights = async (req, res) => {
+  try {
+    const expenses = await Expense.findAll({
+      where: { userId: req.userId },
+      attributes: ["amount", "category"],
+    });
+
+    if (expenses.length === 0) {
+      return res.status(200).json({
+        insights: "Add some expenses to receive AI insights.",
+      });
+    }
+
+    const summary = Object.create(null);
+
+    expenses.forEach((expense) => {
+      const category = expense.category;
+      const amount = Number(expense.amount);
+
+      summary[category] = (summary[category] || 0) + amount;
+    });
+
+    const insights = await generateInsights(summary);
+
+    res.status(200).json({ insights });
+  } catch (error) {
+    console.error("AI Insights Error:", error.message);
+
+    res.status(500).json({
+      message: "Unable to generate AI insights",
     });
   }
 };
