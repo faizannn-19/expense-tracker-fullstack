@@ -143,3 +143,18 @@ input:focus {
   color: #94a3b8;
   margin-top: 25px;
 }
+.forgot-password {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.forgot-password a {
+  color: #7c3aed;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
