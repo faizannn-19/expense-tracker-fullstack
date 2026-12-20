@@ -229,6 +229,7 @@ function showPremium() {
   premiumBtn.textContent = "👑 Premium Member";
   premiumBtn.disabled = true;
   premiumBanner.hidden = false;
+  document.getElementById("reportBtn").hidden = false;
 }
 
 // Check membership status
@@ -500,4 +501,7 @@ insightsBtn.addEventListener("click", async () => {
     insightsBtn.disabled = false;
     insightsBtn.textContent = "Generate Insights";
   }
+});
+document.getElementById("reportBtn").addEventListener("click", () => {
+  window.location.href = "report.html";
 });

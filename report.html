@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Reports | Expense Tracker</title>
+    <link rel="stylesheet" href="report.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Financial Reports</h1>
+        <p>Understand your spending habits</p>
+      </div>
+
+      <a href="expense.html" class="back-btn"> ← Dashboard </a>
+    </header>
+
+    <main>
+      <div id="premiumNotice" hidden>
+        🔒 Reports are exclusively available for premium users.
+      </div>
+
+      <section id="reportContent" hidden>
+        <div class="report-toolbar">
+          <div class="filters">
+            <button class="filter-btn active" data-period="daily">Daily</button>
+
+            <button class="filter-btn" data-period="weekly">Weekly</button>
+
+            <button class="filter-btn" data-period="monthly">Monthly</button>
+
+            <button class="filter-btn" data-period="all">All Time</button>
+          </div>
+
+          <button id="downloadBtn" disabled>↓ Download Report</button>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <p>Total Income</p>
+            <h2 id="totalIncome">—</h2>
+          </div>
+
+          <div class="summary-card">
+            <p>Total Expenses</p>
+            <h2 id="totalExpenses">₹0.00</h2>
+          </div>
+
+          <div class="summary-card">
+            <p>Net Balance</p>
+            <h2 id="netBalance">—</h2>
+          </div>
+
+          <div class="summary-card">
+            <p>Transactions</p>
+            <h2 id="transactionCount">0</h2>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <h2 id="reportTitle">Daily Report</h2>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Income</th>
+                  <th>Expense</th>
+                </tr>
+              </thead>
+
+              <tbody id="reportTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyMessage" hidden>No transactions found for this period.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="report.js"></script>
+  </body>
+</html>

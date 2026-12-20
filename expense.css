@@ -448,3 +448,23 @@ select:focus {
   line-height: 1.8;
   white-space: pre-wrap;
 }
+.report-btn {
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.report-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #7c3aed40;
+}
+
+.report-btn[hidden] {
+  display: none !important;
+}
