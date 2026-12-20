@@ -170,3 +170,46 @@ exports.getAIInsights = async (req, res) => {
     });
   }
 };
+exports.getPaginatedExpenses = async (req, res) => {
+  try {
+    const page = Number(req.query.page || 1);
+    const limit = 10;
+
+    if (!Number.isSafeInteger(page) || page < 1) {
+      return res.status(400).json({
+        message: "Invalid page number",
+      });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const { count, rows } = await Expense.findAndCountAll({
+      where: {
+        userId: req.userId,
+      },
+      order: [
+        ["createdAt", "DESC"],
+        ["id", "DESC"],
+      ],
+      limit,
+      offset,
+    });
+
+    const totalPages = Math.ceil(count / limit);
+
+    res.status(200).json({
+      expenses: rows,
+      currentPage: page,
+      totalExpenses: count,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    });
+  } catch (error) {
+    console.error(error.message);
+
+    res.status(500).json({
+      message: "Unable to fetch expenses",
+    });
+  }
+};

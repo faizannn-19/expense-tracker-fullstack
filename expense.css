@@ -468,3 +468,51 @@ select:focus {
 .report-btn[hidden] {
   display: none !important;
 }
+.pagination-container {
+  margin-top: 25px;
+  padding: 20px 0;
+  text-align: center;
+  border-top: 1px solid #e2e8f0;
+}
+
+#paginationInfo {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.pagination-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pagination-buttons button {
+  background: #ede9fe;
+  color: #7c3aed;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+  background: #7c3aed;
+  color: white;
+}
+
+.pagination-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#pageIndicator {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  padding: 10px;
+}

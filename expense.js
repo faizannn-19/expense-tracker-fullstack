@@ -11,6 +11,8 @@ const premiumBanner = document.getElementById("premiumBanner");
 const leaderboardBtn = document.getElementById("leaderboardBtn");
 const leaderboardPanel = document.getElementById("leaderboardPanel");
 const leaderboardList = document.getElementById("leaderboardList");
+let currentPage = 1;
+let totalPages = 1;
 
 const headers = {
   "Content-Type": "application/json",
@@ -93,28 +95,45 @@ expenseForm.addEventListener("submit", async (event) => {
 });
 
 // Fetch expenses
-async function loadExpenses() {
+async function loadExpenses(page = currentPage) {
   try {
-    const response = await fetch(`${API_URL}/all`, {
+    const response = await fetch(`${API_URL}/paginated?page=${page}`, {
       headers,
     });
 
     if (response.status === 401) {
-      logout();
+      sessionStorage.removeItem("token");
+      window.location.href = "login.html";
       return;
     }
 
     if (!response.ok) {
-      throw new Error("Failed to fetch expenses");
+      throw new Error("Unable to load expenses");
     }
 
-    const expenses = await response.json();
+    const data = await response.json();
 
-    displayExpenses(expenses);
-    updateStatistics(expenses);
+    totalPages = Math.max(1, data.totalPages);
+
+    if (page > totalPages) {
+      return loadExpenses(totalPages);
+    }
+
+    currentPage = data.currentPage;
+
+    displayExpenses(data.expenses);
+    updatePagination(data.totalExpenses);
+
+    // Keep dashboard statistics based on all expenses
+    const statsResponse = await fetch(`${API_URL}/all`, { headers });
+
+    if (statsResponse.ok) {
+      const result = await statsResponse.json();
+
+      updateStatistics(Array.isArray(result) ? result : result.expenses);
+    }
   } catch (error) {
     console.error(error);
-    expenseList.textContent = "Unable to load expenses.";
   }
 }
 
@@ -505,3 +524,42 @@ insightsBtn.addEventListener("click", async () => {
 document.getElementById("reportBtn").addEventListener("click", () => {
   window.location.href = "report.html";
 });
+function updatePagination(totalExpenses) {
+  const start = totalExpenses === 0 ? 0 : (currentPage - 1) * 10 + 1;
+
+  const end = Math.min(currentPage * 10, totalExpenses);
+
+  document.getElementById("paginationInfo").textContent =
+    `Showing ${start}–${end} of ${totalExpenses} expenses`;
+
+  document.getElementById("pageIndicator").textContent =
+    `Page ${currentPage} of ${totalPages}`;
+
+  document.getElementById("firstPageBtn").disabled = currentPage === 1;
+
+  document.getElementById("prevPageBtn").disabled = currentPage === 1;
+
+  document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+  document.getElementById("lastPageBtn").disabled = currentPage >= totalPages;
+}
+
+document
+  .getElementById("firstPageBtn")
+  .addEventListener("click", () => loadExpenses(1));
+
+document.getElementById("prevPageBtn").addEventListener("click", () => {
+  if (currentPage > 1) {
+    loadExpenses(currentPage - 1);
+  }
+});
+
+document.getElementById("nextPageBtn").addEventListener("click", () => {
+  if (currentPage < totalPages) {
+    loadExpenses(currentPage + 1);
+  }
+});
+
+document
+  .getElementById("lastPageBtn")
+  .addEventListener("click", () => loadExpenses(totalPages));
