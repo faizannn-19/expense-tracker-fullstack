@@ -1,4 +1,6 @@
 const Expense = require("../models/expense");
+const User = require("../models/user");
+const sequelize = require("../config/database");
 
 // Add expense
 exports.addExpense = async (req, res) => {
@@ -16,11 +18,24 @@ exports.addExpense = async (req, res) => {
       });
     }
 
-    const expense = await Expense.create({
-      amount,
-      description: description.trim(),
-      category: category.trim(),
-      userId: req.userId,
+    const expense = await sequelize.transaction(async (t) => {
+      const newExpense = await Expense.create(
+        {
+          amount,
+          description: description.trim(),
+          category: category.trim(),
+          userId: req.userId,
+        },
+        { transaction: t },
+      );
+
+      await User.increment("totalExpense", {
+        by: newExpense.amount,
+        where: { id: req.userId },
+        transaction: t,
+      });
+
+      return newExpense;
     });
 
     res.status(201).json({
@@ -35,7 +50,7 @@ exports.addExpense = async (req, res) => {
   }
 };
 
-// Get all expenses
+// Get expenses
 exports.getExpenses = async (req, res) => {
   try {
     const expenses = await Expense.findAll({
@@ -55,11 +70,29 @@ exports.getExpenses = async (req, res) => {
 // Delete expense
 exports.deleteExpense = async (req, res) => {
   try {
-    const deleted = await Expense.destroy({
-      where: {
-        id: req.params.id,
-        userId: req.userId,
-      },
+    const deleted = await sequelize.transaction(async (t) => {
+      const expense = await Expense.findOne({
+        where: {
+          id: req.params.id,
+          userId: req.userId,
+        },
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!expense) {
+        return false;
+      }
+
+      await User.decrement("totalExpense", {
+        by: expense.amount,
+        where: { id: req.userId },
+        transaction: t,
+      });
+
+      await expense.destroy({ transaction: t });
+
+      return true;
     });
 
     if (!deleted) {

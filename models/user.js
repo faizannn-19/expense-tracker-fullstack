@@ -25,6 +25,11 @@ const User = sequelize.define("User", {
     defaultValue: false,
     allowNull: false,
   },
+  totalExpense: {
+    type: DataTypes.DECIMAL(18, 2),
+    allowNull: false,
+    defaultValue: 0.0,
+  },
 });
 
 module.exports = User;
