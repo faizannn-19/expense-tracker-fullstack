@@ -13,6 +13,15 @@ const leaderboardPanel = document.getElementById("leaderboardPanel");
 const leaderboardList = document.getElementById("leaderboardList");
 let currentPage = 1;
 let totalPages = 1;
+const allowedPageSizes = [5, 10, 20, 30, 40];
+
+let pageSize = Number(localStorage.getItem("expensesPerPage"));
+
+if (!allowedPageSizes.includes(pageSize)) {
+  pageSize = 10;
+}
+
+document.getElementById("pageSize").value = pageSize;
 
 const headers = {
   "Content-Type": "application/json",
@@ -97,9 +106,12 @@ expenseForm.addEventListener("submit", async (event) => {
 // Fetch expenses
 async function loadExpenses(page = currentPage) {
   try {
-    const response = await fetch(`${API_URL}/paginated?page=${page}`, {
-      headers,
-    });
+    const response = await fetch(
+      `${API_URL}/paginated?page=${page}&limit=${pageSize}`,
+      {
+        headers,
+      },
+    );
 
     if (response.status === 401) {
       sessionStorage.removeItem("token");
@@ -525,9 +537,9 @@ document.getElementById("reportBtn").addEventListener("click", () => {
   window.location.href = "report.html";
 });
 function updatePagination(totalExpenses) {
-  const start = totalExpenses === 0 ? 0 : (currentPage - 1) * 10 + 1;
+  const start = totalExpenses === 0 ? 0 : (currentPage - 1) * pageSize + 1;
 
-  const end = Math.min(currentPage * 10, totalExpenses);
+  const end = Math.min(currentPage * pageSize, totalExpenses);
 
   document.getElementById("paginationInfo").textContent =
     `Showing ${start}–${end} of ${totalExpenses} expenses`;
@@ -563,3 +575,13 @@ document.getElementById("nextPageBtn").addEventListener("click", () => {
 document
   .getElementById("lastPageBtn")
   .addEventListener("click", () => loadExpenses(totalPages));
+
+document.getElementById("pageSize").addEventListener("change", (event) => {
+  pageSize = Number(event.target.value);
+
+  localStorage.setItem("expensesPerPage", pageSize);
+
+  currentPage = 1;
+
+  loadExpenses(1);
+});

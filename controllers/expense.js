@@ -173,7 +173,15 @@ exports.getAIInsights = async (req, res) => {
 exports.getPaginatedExpenses = async (req, res) => {
   try {
     const page = Number(req.query.page || 1);
-    const limit = 10;
+    const limit = Number(req.query.limit || 10);
+
+    const allowedLimits = [5, 10, 20, 30, 40];
+
+    if (!allowedLimits.includes(limit)) {
+      return res.status(400).json({
+        message: "Invalid expenses per page",
+      });
+    }
 
     if (!Number.isSafeInteger(page) || page < 1) {
       return res.status(400).json({
