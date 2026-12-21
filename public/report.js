@@ -11,6 +11,8 @@ let selectedPeriod = "daily";
 const reportContent = document.getElementById("reportContent");
 const premiumNotice = document.getElementById("premiumNotice");
 const downloadBtn = document.getElementById("downloadBtn");
+const downloadResult = document.getElementById("downloadResult");
+const reportHistory = document.getElementById("reportHistory");
 
 async function initializeReport() {
   if (!token) {
@@ -55,6 +57,7 @@ async function initializeReport() {
     downloadBtn.disabled = false;
 
     renderReport();
+    await loadReportHistory();
   } catch (error) {
     console.error(error);
     premiumNotice.hidden = false;
@@ -154,8 +157,104 @@ document.querySelectorAll(".filter-btn").forEach((button) => {
   });
 });
 
-downloadBtn.addEventListener("click", () => {
-  alert("Report download will be available in the next update.");
-});
+downloadBtn.addEventListener("click", async () => {
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = "Generating Report...";
 
+  try {
+    const response = await fetch(`${API_URL}/report/download`, {
+      method: "POST",
+      headers,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Download failed");
+    }
+
+    const link = document.createElement("a");
+
+    link.href = data.fileUrl;
+    link.textContent = "Download Expense Report (CSV)";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    downloadResult.replaceChildren(link);
+
+    link.click();
+    await loadReportHistory();
+  } catch (error) {
+    downloadResult.textContent = error.message;
+  } finally {
+    downloadBtn.disabled = false;
+    downloadBtn.textContent = "↓ Download Report";
+  }
+});
+async function loadReportHistory() {
+  try {
+    const response = await fetch(`${API_URL}/report/history`, {
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to load report history");
+    }
+
+    const reports = await response.json();
+
+    reportHistory.replaceChildren();
+
+    if (reports.length === 0) {
+      reportHistory.textContent = "No reports downloaded yet.";
+      return;
+    }
+
+    reports.forEach((report) => {
+      const item = document.createElement("div");
+      item.className = "history-item";
+
+      const info = document.createElement("div");
+
+      const name = document.createElement("h3");
+      name.textContent = report.fileName;
+
+      const date = document.createElement("p");
+      date.textContent = new Date(report.createdAt).toLocaleString("en-IN");
+
+      info.append(name, date);
+
+      const button = document.createElement("button");
+      button.textContent = "↓ Download";
+      button.className = "history-download-btn";
+
+      button.addEventListener("click", () => {
+        downloadOldReport(report.id);
+      });
+
+      item.append(info, button);
+      reportHistory.appendChild(item);
+    });
+  } catch (error) {
+    reportHistory.textContent = error.message;
+  }
+}
+
+async function downloadOldReport(id) {
+  try {
+    const response = await fetch(`${API_URL}/report/download/${id}`, {
+      headers,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Download failed");
+    }
+
+    window.location.href = data.fileUrl;
+  } catch (error) {
+    alert(error.message);
+  }
+}
 initializeReport();

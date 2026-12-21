@@ -10,6 +10,7 @@ const expenseRoutes = require("./routes/expense");
 const purchaseRoutes = require("./routes/purchase");
 const leaderboardRoutes = require("./routes/leaderboard");
 const passwordRoutes = require("./routes/password");
+const reportRoutes = require("./routes/report");
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/expense", expenseRoutes);
 app.use("/purchase", purchaseRoutes);
 app.use("/leaderboard", leaderboardRoutes);
 app.use("/password", passwordRoutes);
+app.use("/report", reportRoutes);
 app.use((err, req, res, next) => {
   logger.error("Unhandled application error", {
     method: req.method,
