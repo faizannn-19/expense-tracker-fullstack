@@ -12,10 +12,7 @@ form.addEventListener("submit", async (e) => {
   message.textContent = "";
 
   try {
-    const response = await axios.post(
-      "http://localhost:3000/password/forgotpassword",
-      { email },
-    );
+    const response = await axios.post("/password/forgotpassword", { email });
 
     message.style.color = "#16a34a";
     message.textContent = response.data.message;

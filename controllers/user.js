@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
+const logger = require("../config/logger");
 
 exports.signup = async (req, res) => {
   try {
@@ -40,7 +41,9 @@ exports.signup = async (req, res) => {
       });
     }
 
-    console.error(error);
+    logger.error("Expense operation failed", {
+      errorType: error.name,
+    });
 
     res.status(500).json({
       message: "Internal server error",
@@ -84,7 +87,9 @@ exports.login = async (req, res) => {
       token: token,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Expense operation failed", {
+      errorType: error.name,
+    });
 
     return res.status(500).json({
       message: "Internal server error",

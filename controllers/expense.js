@@ -2,6 +2,7 @@ const Expense = require("../models/expense");
 const User = require("../models/user");
 const sequelize = require("../config/database");
 const { suggestCategory, generateInsights } = require("../services/ai");
+const logger = require("../config/logger");
 
 // Add expense
 exports.addExpense = async (req, res) => {
@@ -53,7 +54,9 @@ exports.addExpense = async (req, res) => {
       expense,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Expense operation failed", {
+      errorType: error.name,
+    });
     res.status(500).json({
       message: "Failed to add expense",
     });
@@ -70,7 +73,9 @@ exports.getExpenses = async (req, res) => {
 
     res.status(200).json(expenses);
   } catch (error) {
-    console.error(error);
+    logger.error("Expense operation failed", {
+      errorType: error.name,
+    });
     res.status(500).json({
       message: "Failed to fetch expenses",
     });
@@ -115,7 +120,9 @@ exports.deleteExpense = async (req, res) => {
       message: "Expense deleted successfully",
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Expense operation failed", {
+      errorType: error.name,
+    });
     res.status(500).json({
       message: "Failed to delete expense",
     });

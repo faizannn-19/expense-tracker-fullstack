@@ -1,5 +1,7 @@
 require("dotenv").config();
-
+const path = require("path");
+const morgan = require("morgan");
+const logger = require("./config/logger");
 const express = require("express");
 const cors = require("cors");
 const sequelize = require("./config/database");
@@ -14,11 +16,35 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use(express.static(path.join(__dirname, "public")));
+
+app.use(
+  morgan(":method :status :response-time ms", {
+    stream: {
+      write: (message) => logger.info(message.trim()),
+    },
+  }),
+);
+
 app.use("/user", userRoutes);
 app.use("/expense", expenseRoutes);
 app.use("/purchase", purchaseRoutes);
 app.use("/leaderboard", leaderboardRoutes);
 app.use("/password", passwordRoutes);
+app.use((err, req, res, next) => {
+  logger.error("Unhandled application error", {
+    method: req.method,
+    errorType: err.name,
+  });
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).json({
+    message: "Internal server error",
+  });
+});
 
 sequelize
   .sync()

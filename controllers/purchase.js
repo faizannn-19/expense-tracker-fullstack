@@ -3,6 +3,7 @@ const Order = require("../models/order");
 const User = require("../models/user");
 const sequelize = require("../config/database");
 const crypto = require("crypto");
+const logger = require("../config/logger");
 
 // Create payment order
 exports.buyPremium = async (req, res) => {

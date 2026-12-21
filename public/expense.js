@@ -1,6 +1,6 @@
-const API_URL = "http://localhost:3000/expense";
-const PURCHASE_URL = "http://localhost:3000/purchase";
-const LEADERBOARD_URL = "http://localhost:3000/leaderboard/show";
+const API_URL = "/expense";
+const PURCHASE_URL = "/purchase";
+const LEADERBOARD_URL = "/leaderboard/show";
 
 const token = sessionStorage.getItem("token");
 

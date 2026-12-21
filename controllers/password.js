@@ -4,6 +4,7 @@ const ForgotPasswordRequest = require("../models/forgotPasswordRequest");
 const sequelize = require("../config/database");
 const { sendEmail } = require("../services/email");
 const { v4: uuidv4 } = require("uuid");
+const logger = require("../config/logger");
 
 exports.forgotPassword = async (req, res) => {
   try {
