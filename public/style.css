@@ -1,69 +1,31 @@
-* {
-  box-sizing: border-box;
+.login-container {
+  max-width: 420px;
+  animation: fadeIn 0.4s ease;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f2f5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  margin: 0;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.container {
-  background: white;
-  padding: 30px;
-  width: 380px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px #00000015;
-}
+@media (max-width: 480px) {
+  .login-container {
+    padding: 25px;
+    border-radius: 20px;
+  }
 
-h1,
-h2 {
-  text-align: center;
-}
+  h1 {
+    font-size: 23px;
+  }
 
-label {
-  display: block;
-  margin-bottom: 5px;
-}
-
-input {
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 18px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-button {
-  width: 100%;
-  padding: 12px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #1d4ed8;
-}
-.login-link {
-  text-align: center;
-  margin-top: 20px;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.login-link a {
-  color: #7c3aed;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.login-link a:hover {
-  text-decoration: underline;
+  h2 {
+    font-size: 21px;
+  }
 }
