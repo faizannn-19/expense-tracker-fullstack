@@ -157,6 +157,43 @@ document.querySelectorAll(".filter-btn").forEach((button) => {
   });
 });
 
+// Save CSV directly to the user's device
+async function saveReport(response) {
+  if (response.status === 401) {
+    sessionStorage.removeItem("token");
+    window.location.href = "login.html";
+    throw new Error("Please log in again");
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || "Download failed");
+  }
+
+  const blob = await response.blob();
+
+  const disposition = response.headers.get("Content-Disposition");
+
+  const match = disposition?.match(/filename="([^"]+)"/);
+
+  const fileName = match ? match[1] : "expense-report.csv";
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = fileName;
+
+  document.body.appendChild(link);
+
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Generate and download a new report
 downloadBtn.addEventListener("click", async () => {
   downloadBtn.disabled = true;
   downloadBtn.textContent = "Generating Report...";
@@ -167,22 +204,10 @@ downloadBtn.addEventListener("click", async () => {
       headers,
     });
 
-    const data = await response.json();
+    await saveReport(response);
 
-    if (!response.ok) {
-      throw new Error(data.message || "Download failed");
-    }
+    downloadResult.textContent = "Report download started!";
 
-    const link = document.createElement("a");
-
-    link.href = data.fileUrl;
-    link.textContent = "Download Expense Report (CSV)";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    downloadResult.replaceChildren(link);
-
-    link.click();
     await loadReportHistory();
   } catch (error) {
     downloadResult.textContent = error.message;
@@ -191,6 +216,8 @@ downloadBtn.addEventListener("click", async () => {
     downloadBtn.textContent = "↓ Download Report";
   }
 });
+
+// Load previous reports
 async function loadReportHistory() {
   try {
     const response = await fetch(`${API_URL}/report/history`, {
@@ -240,21 +267,17 @@ async function loadReportHistory() {
   }
 }
 
+// Download a previously stored local report
 async function downloadOldReport(id) {
   try {
     const response = await fetch(`${API_URL}/report/download/${id}`, {
       headers,
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Download failed");
-    }
-
-    window.location.href = data.fileUrl;
+    await saveReport(response);
   } catch (error) {
     alert(error.message);
   }
 }
+
 initializeReport();

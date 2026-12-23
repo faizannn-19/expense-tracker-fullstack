@@ -1,13 +1,13 @@
 const Expense = require("../models/expense");
 const User = require("../models/user");
 const Report = require("../models/report");
-const s3 = require("../config/s3");
 const logger = require("../config/logger");
+
+const fs = require("fs/promises");
+const path = require("path");
 const { randomUUID } = require("crypto");
 
-const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
-
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+const REPORT_DIR = path.join(__dirname, "..", "private-reports");
 
 // Safely format CSV values
 function csvValue(value) {
@@ -20,13 +20,25 @@ function csvValue(value) {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-// Generate and upload expense report
+// Resolve only valid local report paths
+function getReportPath(fileKey) {
+  if (!/^local\/[a-f0-9-]{36}\.csv$/i.test(fileKey)) {
+    return null;
+  }
+
+  return path.join(REPORT_DIR, path.basename(fileKey));
+}
+
+// Generate and download report
 exports.downloadReport = async (req, res) => {
+  let filePath;
+  let saved = false;
+
   try {
     const user = await User.findByPk(req.userId);
 
     if (!user || !user.isPremiumUser) {
-      return res.status(401).json({
+      return res.status(403).json({
         message: "Premium membership required",
       });
     }
@@ -50,17 +62,13 @@ exports.downloadReport = async (req, res) => {
     const csv = rows.map((row) => row.map(csvValue).join(",")).join("\r\n");
 
     const fileName = `expense-report-${Date.now()}.csv`;
-    const fileKey = `reports/${req.userId}/${randomUUID()}.csv`;
+    const fileKey = `local/${randomUUID()}.csv`;
 
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: process.env.AWS_BUCKET_NAME,
-        Key: fileKey,
-        Body: "\uFEFF" + csv,
-        ContentType: "text/csv; charset=utf-8",
-        ContentDisposition: `attachment; filename="${fileName}"`,
-      }),
-    );
+    await fs.mkdir(REPORT_DIR, { recursive: true });
+
+    filePath = getReportPath(fileKey);
+
+    await fs.writeFile(filePath, "\uFEFF" + csv, "utf8");
 
     await Report.create({
       fileName,
@@ -68,37 +76,33 @@ exports.downloadReport = async (req, res) => {
       userId: req.userId,
     });
 
-    const fileUrl = await getSignedUrl(
-      s3,
-      new GetObjectCommand({
-        Bucket: process.env.AWS_BUCKET_NAME,
-        Key: fileKey,
-      }),
-      { expiresIn: 300 },
-    );
+    saved = true;
 
-    res.status(200).json({
-      message: "Report generated successfully",
-      fileUrl,
-    });
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.download(filePath, fileName);
   } catch (error) {
+    if (filePath && !saved) {
+      await fs.unlink(filePath).catch(() => {});
+    }
+
     logger.error("Report generation failed", {
       errorType: error.name,
     });
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to generate report",
     });
   }
 };
 
-// Retrieve previous reports
+// Retrieve available local reports
 exports.getReports = async (req, res) => {
   try {
     const user = await User.findByPk(req.userId);
 
     if (!user || !user.isPremiumUser) {
-      return res.status(401).json({
+      return res.status(403).json({
         message: "Premium membership required",
       });
     }
@@ -106,28 +110,48 @@ exports.getReports = async (req, res) => {
     const reports = await Report.findAll({
       where: { userId: req.userId },
       order: [["createdAt", "DESC"]],
-      attributes: ["id", "fileName", "createdAt"],
+      attributes: ["id", "fileName", "fileKey", "createdAt"],
     });
 
-    res.status(200).json(reports);
+    const availableReports = [];
+
+    for (const report of reports) {
+      const filePath = getReportPath(report.fileKey);
+
+      if (!filePath) continue;
+
+      try {
+        await fs.access(filePath);
+
+        availableReports.push({
+          id: report.id,
+          fileName: report.fileName,
+          createdAt: report.createdAt,
+        });
+      } catch {
+        // Ignore unavailable reports
+      }
+    }
+
+    return res.status(200).json(availableReports);
   } catch (error) {
     logger.error("Report history failed", {
       errorType: error.name,
     });
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to fetch reports",
     });
   }
 };
 
-// Download an existing report
+// Download an existing local report
 exports.downloadExistingReport = async (req, res) => {
   try {
     const user = await User.findByPk(req.userId);
 
     if (!user || !user.isPremiumUser) {
-      return res.status(401).json({
+      return res.status(403).json({
         message: "Premium membership required",
       });
     }
@@ -145,22 +169,31 @@ exports.downloadExistingReport = async (req, res) => {
       });
     }
 
-    const fileUrl = await getSignedUrl(
-      s3,
-      new GetObjectCommand({
-        Bucket: process.env.AWS_BUCKET_NAME,
-        Key: report.fileKey,
-      }),
-      { expiresIn: 300 },
-    );
+    const filePath = getReportPath(report.fileKey);
 
-    res.status(200).json({ fileUrl });
+    if (!filePath) {
+      return res.status(404).json({
+        message: "Old report is no longer available",
+      });
+    }
+
+    try {
+      await fs.access(filePath);
+    } catch {
+      return res.status(404).json({
+        message: "Report file not found",
+      });
+    }
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.download(filePath, report.fileName);
   } catch (error) {
     logger.error("Report download failed", {
       errorType: error.name,
     });
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to download report",
     });
   }
